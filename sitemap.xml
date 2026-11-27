@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://promptdiya-arcade.vercel.app/</loc><lastmod>2026-11-01</lastmod><priority>1.0</priority></url>
+  <url><loc>https://promptdiya-arcade.vercel.app/</loc><lastmod>2026-11-28</lastmod><priority>1.0</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/juicy-slice/</loc><lastmod>2026-10-30</lastmod><priority>0.8</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/2048/</loc><lastmod>2026-10-30</lastmod><priority>0.8</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/snake/</loc><lastmod>2026-10-30</lastmod><priority>0.8</priority></url>
@@ -19,5 +19,6 @@
   <url><loc>https://promptdiya-arcade.vercel.app/patakha/</loc><lastmod>2026-11-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/diya-jalao/</loc><lastmod>2026-11-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/flare-ace/</loc><lastmod>2026-11-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://promptdiya-arcade.vercel.app/tank-battle/</loc><lastmod>2026-11-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://promptdiya-arcade.vercel.app/zone-royale/</loc><lastmod>2026-11-07</lastmod><priority>0.8</priority></url>
 </urlset>
