@@ -493,14 +493,16 @@ function startGame(){beginRun();layout();rack();turn='P';grp={P:null,C:null};bih
 function live(){return balls.filter(function(b){return !b.in;});}
 function step(h){var L=live(),i,j;
  for(i=0;i<L.length;i++){var b=L[i],sp=Math.hypot(b.vx,b.vy);if(sp>0){var ns=Math.max(0,sp-(190+sp*0.34)*h);b.vx*=ns/sp;b.vy*=ns/sp;}var dx=b.vx*h,dy=b.vy*h;b.x+=dx;b.y+=dy;if(dx||dy)rotBall(b,dx,dy);
-  for(var k=0;k<PK.length;k++){var p=PK[k],dd=Math.hypot(b.x-p[0],b.y-p[1]);if(dd<p[2]-4){pocket(b,p);break;}else if(dd<p[2]+10){var f=(p[2]+10-dd)*30*h;b.vx+=(p[0]-b.x)/dd*f;b.vy+=(p[1]-b.y)/dd*f;}}
+  for(var k=0;k<PK.length;k++){var p=PK[k],dd=Math.hypot(b.x-p[0],b.y-p[1]);if(dd<p[2]-3){pocket(b,p);break;}else if(dd<p[2]+10){var f=(p[2]+10-dd)*30*h;b.vx+=(p[0]-b.x)/dd*f;b.vy+=(p[1]-b.y)/dd*f;}}
   if(b.in)continue;
+  if(mouth(b)){if(b.x<-30||b.x>TW+30||b.y<-30||b.y>TH+30){var np=PK.reduce(function(m,q){return Math.hypot(b.x-q[0],b.y-q[1])<Math.hypot(b.x-m[0],b.y-m[1])?q:m;});pocket(b,np);}continue;}
   if(b.x<R){b.x=R;cush(b,Math.abs(b.vx));b.vx=-b.vx*0.78;b.vy*=0.97;}else if(b.x>TW-R){b.x=TW-R;cush(b,Math.abs(b.vx));b.vx=-b.vx*0.78;b.vy*=0.97;}
   if(b.y<R){b.y=R;cush(b,Math.abs(b.vy));b.vy=-b.vy*0.78;b.vx*=0.97;}else if(b.y>TH-R){b.y=TH-R;cush(b,Math.abs(b.vy));b.vy=-b.vy*0.78;b.vx*=0.97;}}
  L=live();
  for(i=0;i<L.length;i++)for(j=i+1;j<L.length;j++){var a=L[i],c=L[j],ex=c.x-a.x,ey=c.y-a.y,d2=ex*ex+ey*ey;if(d2>=4*R*R||d2===0)continue;var d=Math.sqrt(d2),nx=ex/d,ny=ey/d,ov=2*R-d;a.x-=nx*ov/2;a.y-=ny*ov/2;c.x+=nx*ov/2;c.y+=ny*ov/2;
   var rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv>=0)continue;var jj=-(1+0.95)*rv/2;a.vx-=jj*nx;a.vy-=jj*ny;c.vx+=jj*nx;c.vy+=jj*ny;
   if(shot&&!shot.first&&(a===cue||c===cue))shot.first=(a===cue?c:a).n;sndClick(-rv);}}
+function mouth(b){var cx=b.x<34||b.x>TW-34,cy=b.y<34||b.y>TH-34;if(cx&&cy)return true;if((b.x<R+2||b.x>TW-R-2)&&Math.abs(b.y-TH/2)<22)return true;return false;}
 function cush(b,v){if(shot&&v>30)shot.rail=true;if(v>60&&gT-lastCush>0.03){lastCush=gT;sndCush(v);}}
 function pocket(b,p){b.in=true;b.px=p[0];b.py=p[1];b.fall=0.3;b.vx=b.vy=0;if(shot)shot.pot.push(b);sndPocket();var s=w2s(p[0],p[1]);burst(s.x,s.y,8,{cols:['#ffffff','#bfffd8'],min:30,max:120,life:0.4,sz:2*U,g:0});}
 function still(){for(var i=0;i<balls.length;i++){var b=balls[i];if(!b.in&&(Math.abs(b.vx)>3||Math.abs(b.vy)>3))return false;}return true;}
