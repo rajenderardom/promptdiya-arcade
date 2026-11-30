@@ -129,7 +129,7 @@ body{overflow:visible!important}
  <div class="card">
   <h1>Tank Battle</h1>
   <div class="sub">Arena · waves · boss tanks</div>
-  <div class="tb-icons" aria-hidden="true">🛡️💥🧱🏆</div><p class="mini">Enemy tanks ki waves uda do · deewarein todo · boss har 5th wave</p><div class="ctlrow"><span>Left drag / WASD = chalo</span><span>Right drag / mouse = aim + fire</span></div>
+  <div class="tb-icons" aria-hidden="true">🛡️💥🧱🏆</div><p class="mini">Enemy tanks ki waves uda do · deewarein todo · boss har 5th wave</p><div class="ctlrow"><span>Left drag / WASD = chalo</span><span>← → nali 360° · ↑/Space fire</span></div>
   <button class="btn btn-xl" id="playBtn">▶ Play</button>
   <p class="stats">🏆 Best <b id="startBest">0</b></p>
   <div class="links"><a href="../">← More games</a><a href="https://promptdiya.blogspot.com/" target="_blank" rel="noopener">Made by Prompt Diya</a></div>
@@ -592,6 +592,7 @@ function update(dt){
  if(state==='playing'&&gapT<=0&&!toSpawn.length&&!en.length){var b=200*wave+Math.round(P.hp)*5;score+=b;gapT=2.4;banner={t:'Wave '+wave+' clear!',s:'+'+b+' bonus',life:2.3,max:2.3};sndClear();hud();}
  if(gapT>0){gapT-=dt;if(gapT<=0&&state==='playing')startWave();}
 }
+var manT=0;
 function updPlayer(dt){var p=P;if(p.inv>0)p.inv-=dt;if(p.sh>0)p.sh-=dt;if(p.tri>0)p.tri-=dt;if(p.rap>0)p.rap-=dt;if(p.big>0)p.big-=dt;if(p.hom>0)p.hom-=dt;if(p.five>0)p.five-=dt;if(p.cd>0)p.cd-=dt;if(p.recoil)p.recoil=Math.max(0,p.recoil-dt*8);
  var mx=0,my=0;if(keys.l)mx-=1;if(keys.r)mx+=1;if(keys.u)my-=1;if(keys.d)my+=1;
  if(stL){var dx=stL.x-stL.ox,dy=stL.y-stL.oy,m=Math.hypot(dx,dy),R=46*U;if(m>6){mx=dx/m*Math.min(1,m/R);my=dy/m*Math.min(1,m/R);}}
@@ -599,12 +600,13 @@ function updPlayer(dt){var p=P;if(p.inv>0)p.inv-=dt;if(p.sh>0)p.sh-=dt;if(p.tri>
  if(mm>0.12){var ta=Math.atan2(my,mx),d=angD(p.a,ta);if(Math.abs(d)>Math.PI/2+0.05){p.a+=Math.PI;d=angD(p.a,ta);} // tracks work both ways
   p.a+=clamp(d,-11*dt,11*dt);moveTank(p,mx*p.sp*T,my*p.sp*T,dt);}
  // aim
- var want=false,aim=null;
+ var want=false,aim=null;if(keys.tl||keys.tr){p.ta+=((keys.tr?1:0)-(keys.tl?1:0))*3.4*dt;p.ta=Math.atan2(Math.sin(p.ta),Math.cos(p.ta));manT=2.5;}else if(manT>0)manT-=dt;var man=manT>0;
  if(stR){var ax=stR.x-stR.ox,ay=stR.y-stR.oy,am=Math.hypot(ax,ay);if(am>12*U){aim=Math.atan2(ay,ax);want=true;var as=assist(aim,0.2);if(as!=null)aim=as;}}
- else if(lastPT==='mouse'&&mouse.on){var w=s2w(mouse.x,mouse.y);aim=Math.atan2(w.y-p.y,w.x-p.x);want=mouse.down;}
- if(keys.f){want=true;if(aim==null||lastPT!=='mouse'){var nv0=nearestVis();aim=nv0?Math.atan2(nv0.y-p.y,nv0.x-p.x):(aim==null?p.ta:aim);}}
+ else if(!man&&lastPT==='mouse'&&mouse.on){var w=s2w(mouse.x,mouse.y);aim=Math.atan2(w.y-p.y,w.x-p.x);want=mouse.down;}
+ if(keys.f&&man){want=true;aim=p.ta;}
+ else if(keys.f){want=true;if(aim==null||lastPT!=='mouse'){var nv0=nearestVis();aim=nv0?Math.atan2(nv0.y-p.y,nv0.x-p.x):(aim==null?p.ta:aim);}}
  if(tapShot>0){var tgt=nearestVis();if(tgt){aim=Math.atan2(tgt.y-p.y,tgt.x-p.x);want=true;}else tapShot=0;}
- if(aim==null&&mm>0.12&&lastPT!=='mouse'){var nv=nearestVis();aim=nv?Math.atan2(nv.y-p.y,nv.x-p.x):p.a;}
+ if(aim==null&&!man&&mm>0.12&&lastPT!=='mouse'){var nv=nearestVis();aim=nv?Math.atan2(nv.y-p.y,nv.x-p.x):p.a;}
  if(aim!=null)p.ta+=angD(p.ta,aim)*Math.min(1,dt*22);
  if(want&&p.cd<=0&&(aim==null||Math.abs(angD(p.ta,aim))<0.25)){fire(p,p.ta,p.five>0?{n:5,spr:0.16}:p.tri>0?{n:3,spr:0.2}:null);p.cd=(p.rap>0?0.17:0.36)*(p.big>0?1.25:1);if(tapShot>0)tapShot=0;}}
 function s2w(x,y){return {x:(x-OX)/S,y:(y-OY)/S};}
@@ -718,7 +720,7 @@ function drawBuffs(){var x=10*U,y=H-14*U,items=[];if(P.sh>0)items.push(['sh',P.s
 function hud(){$('score').textContent=score;$('waveN').textContent=wave||1;$('enN').textContent=en.length+toSpawn.length;
  var hp=P?Math.max(0,P.hp):100;$('hpBar').style.width=hp+'%';$('hpP').classList.toggle('low',hp<35);}
 function fillOver(){$('overStats').textContent='Wave '+wave+' · '+kills+' tanks destroyed';}
-function onKey(e,down){var k=e.key,m={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',' ':'f',f:'f',F:'f'}[k];
+function onKey(e,down){var k=e.key,m={ArrowLeft:'tl',a:'l',A:'l',ArrowRight:'tr',d:'r',D:'r',ArrowUp:'f',w:'u',W:'u',ArrowDown:'f',s:'d',S:'d',' ':'f',f:'f',F:'f'}[k];
  if(m){keys[m]=down;if(m!=='f'&&down&&lastPT==='touch')lastPT='key';if(state==='playing')e.preventDefault();}}
 function ptrDown(e){if(state!=='playing')return;lastPT=e.pointerType==='mouse'?'mouse':'touch';
  if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;mouse.down=e.button===0;if(e.button===2)tapShot=0.25;return;}
@@ -744,7 +746,7 @@ function sndClear(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.16,'t
 
 function reviveGame(){P.dead=false;P.big=Math.max(P.big,6);P.hp=100;P.inv=3;P.sh=0;buls=[];var s=w2s(P.x,P.y);popText('Extra life!',s.x,s.y-30*U,{size:28});hud();}
 window.__pdDie=function(){if(P){P.inv=0;P.sh=0;hurt(P,999);}};
-window.__tank={pow:function(k){if(P)P[k]=10;},get state(){return state;},get wave(){return wave;},get en(){return en.length;},get hp(){return P?P.hp:0;},get kills(){return kills;}};
+window.__tank={get ta(){return P.ta;},pow:function(k){if(P)P[k]=10;},get state(){return state;},get wave(){return wave;},get en(){return en.length;},get hp(){return P?P.hp:0;},get kills(){return kills;}};
 resize();showOv('startOv');requestAnimationFrame(function(t){last=t;requestAnimationFrame(frame);});
 
 $('startBest').textContent=best;
@@ -765,7 +767,7 @@ $('startBest').textContent=best;
 <p class="pd-en">Top-down tank battle for phone and PC: destroy waves of enemy bot tanks, break brick walls, hide in bushes, collect power-ups and take down a boss tank every 5th wave.</p>
 <ul>
 <li>Mobile: screen ke <b>left side</b> par ungli ghuma kar tank chalao, <b>right side</b> par drag karke nishana lagao – drag karte hi tank fire karta hai. Right side par chhota sa tap = paas wale dushman par seedha shot.</li>
-<li>PC: <b>W A S D</b> / arrow keys se chalo, mouse se nishana, left-click daba ke rakho to fire. Space = paas wale dushman par fire, P = pause, M = mute.</li>
+<li>PC: <b>W A S D</b> se chalo. <b>← →</b> arrow keys se tank ki nali poori 360° ghumao, <b>↑</b> ya <b>Space</b> = fire (nali jidhar hai udhar). Mouse se bhi nishana + left-click fire. P = pause, M = mute.</li>
 <li>🧱 <b>Laal eenton ki deewar</b> 3 goliyon mein toot jaati hai (dushman bhi todte hain!). Steel ki deewar nahi toot-ti. 🌳 Jhaadiyon mein chhupo – door ke dushman aapko nahi dekh paate.</li>
 <li>Dushman: <b>Scout</b> (tez, kamzor), <b>Trooper</b>, <b>Heavy</b> (double barrel, mota armour) aur har 5th wave mein laal <b>Boss tank</b> (3-way fire).</li>
 <li>Power-ups: ✚ Repair (+40), ◉ Shield (8 s), » Rapid fire aur fire power: ✹ <b>Mega Shell</b> (bada gola – blast se aas-paas ke tank aur deewarein udti hain), ➹ <b>Homing</b> (goliyan khud dushman ke peeche jaati hain), ⁂ Triple shot aur ✶ <b>5-way fire</b>. Har wave clear par bonus aur thoda armour wapas.</li>
